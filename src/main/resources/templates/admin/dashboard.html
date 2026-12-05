@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+    <th:block th:insert="~{layouts/shares :: head}"></th:block>
+<body>
+    <div class="container">
+        <th:block th:insert="~{layouts/admin-nav :: nav}"></th:block>
+
+        <div class="d-flex justify-content-center">
+            <h2>Admin Dashboard</h2>
+        </div>
+    </div>
+
+    <th:block th:insert="~{layouts/shares :: foot}"></th:block>
+</body>
+</html>

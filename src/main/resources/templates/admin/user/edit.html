@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<th:block th:insert="~{layouts/shares :: head}"></th:block>
+<body>
+<div class="container">
+    <th:block th:insert="~{layouts/admin-nav :: nav}"></th:block>
+
+    <div class="d-flex justify-content-center">
+        <h2>Edit User</h2>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="border rounded-3 overflow-auto">
+                <table class="table table-striped mb-0">
+                    <thead>
+                    <tr>
+                        <th scope="col">Id</th>
+                        <th scope="col">Name</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="role : ${roles}" th:if="${not #lists.contains(userRoles,role)}">
+                        <td th:text="${role.id}">1</td>
+                        <td th:text="${role.name}">Role_Admin</td>
+                        <td>
+                            <a th:href="@{/admin/users/add/role/{uid}/{rid}(uid=${userId},rid=${role.id})}" class="btn btn-sm btn-success">
+                                Add
+                                <i class="fa fa-add"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="border rounded-3 overflow-auto">
+                <table class="table table-striped mb-0">
+                    <thead>
+                    <tr>
+                        <th scope="col">Id</th>
+                        <th scope="col">Name</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="role : ${userRoles}">
+                        <td th:text="${role.id}">1</td>
+                        <td th:text="${role.name}">Role_Admin</td>
+                        <td>
+                            <a th:href="@{/admin/users/remove/role/{uid}/{rid}(uid=${userId},rid=${role.id})}" class="btn btn-sm btn-danger">
+                                Remove
+                                <i class="fa fa-remove"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block th:insert="~{layouts/shares :: foot}"></th:block>
+</body>
+</html>

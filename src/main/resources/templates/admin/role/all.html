@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<th:block th:insert="~{layouts/shares :: head}"></th:block>
+<body>
+<div class="container">
+    <th:block th:insert="~{layouts/admin-nav :: nav}"></th:block>
+
+    <div class="d-flex justify-content-between my-3">
+        <h2>Roles</h2>
+        <div>
+            <a href="/admin/roles/add" class="btn btn-primary">Add Role
+                <i class="fa fa-add"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="border rounded-3 overflow-auto">
+        <table class="table table-striped mb-0">
+            <thead>
+            <tr>
+                <th scope="col">No</th>
+                <th scope="col">Id</th>
+                <th scope="col">Name</th>
+                <th scope="col">Action</th>
+            </tr>
+            </thead>
+            <tbody>
+                <tr th:each="role, iterStat : ${roles}">
+                    <th scope="row" th:text="${iterStat.count}">1</th>
+                    <td th:text="${role.id}"></td>
+                    <td th:text="${role.name}"></td>
+                    <td>
+                        <a th:href="@{/admin/roles/edit/{id}(id=${role.id})}" class="btn btn-sm btn-warning">
+                            Edit
+                            <i class="fa fa-edit"></i>
+                        </a>
+                        <a th:href="@{/admin/roles/drop/{id}(id=${role.id})}" class="btn btn-sm btn-danger">
+                            Delete
+                            <i class="fa fa-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<th:block th:insert="~{layouts/shares :: foot}"></th:block>
+</body>
+</html>

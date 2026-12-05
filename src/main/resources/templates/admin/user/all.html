@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<th:block th:insert="~{layouts/shares :: head}"></th:block>
+<body>
+<div class="container">
+    <th:block th:insert="~{layouts/admin-nav :: nav}"></th:block>
+
+    <div class="d-flex justify-content-center">
+        <h2>Admin Dashboard</h2>
+    </div>
+
+    <div class="border rounded-3 overflow-auto">
+        <table class="table table-striped mb-0">
+            <thead>
+            <tr>
+                <th scope="col">No</th>
+                <th scope="col">Id</th>
+                <th scope="col">Name</th>
+                <th scope="col">Email</th>
+                <th scope="col">Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="user : ${users}">
+                <th scope="row">1</th>
+                <td th:text="${user.id}"></td>
+                <td th:text="${user.username}"></td>
+                <td th:text="${user.email}"></td>
+                <td>
+                    <a th:href="@{/admin/users/edit/{id}(id=${user.id})}" class="btn btn-sm btn-warning">
+                        Edit
+                        <i class="fa fa-edit"></i>
+                    </a>
+                    <a th:href="@{/admin/users/drop/{id}(id=${user.id})}" class="btn btn-sm btn-danger">
+                        Delete
+                        <i class="fa fa-trash"></i>
+                    </a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<th:block th:insert="~{layouts/shares :: foot}"></th:block>
+</body>
+</html>
