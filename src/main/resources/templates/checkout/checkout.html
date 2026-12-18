@@ -1,0 +1,65 @@
+﻿<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<th:block th:insert="~{layouts/shares :: head}"></th:block>
+<body>
+<div class="container">
+    <th:block th:insert="~{layouts/nav :: nav}"></th:block>
+
+    <div class="d-flex justify-content-between my-3 align-items-center flex-wrap gap-2">
+        <h2 class="m-0">Checkout</h2>
+        <a th:href="@{/cart}" class="btn btn-secondary">Back to Cart</a>
+    </div>
+
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <div class="row g-4">
+        <div class="col-md-7">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Shipping Information</h5>
+                    <form th:action="@{/checkout}" method="post">
+                        <div class="mb-3">
+                            <label for="fullName" class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="fullName" name="fullName" required th:value="${fullName}">
+                        </div>
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">Phone</label>
+                            <input type="text" class="form-control" id="phone" name="phone" required th:value="${phone}">
+                        </div>
+                        <div class="mb-3">
+                            <label for="address" class="form-label">Shipping Address</label>
+                            <textarea class="form-control" id="address" name="address" rows="3" required th:text="${address}"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-success">Place Order</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Order Summary</h5>
+                    <div th:each="item : ${cartItems}" class="d-flex justify-content-between border-bottom py-2">
+                        <div>
+                            <div th:text="${item.book.title}">Title</div>
+                            <small class="text-muted">
+                                <span th:text="${item.quantity}">1</span> x <span th:text="${item.book.price}">0</span> kyat
+                            </small>
+                        </div>
+                        <div><span th:text="${item.subtotal}">0</span> kyat</div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-3">
+                        <strong>Total</strong>
+                        <strong><span th:text="${total}">0</span> kyat</strong>
+                    </div>
+                    <p class="text-muted small mt-2 mb-0">Stock is checked when you place the order.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block th:insert="~{layouts/shares :: foot}"></th:block>
+</body>
+</html>

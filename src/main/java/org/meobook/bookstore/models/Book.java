@@ -4,9 +4,6 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.springframework.web.multipart.MultipartFile;
-
-import java.util.Date;
 
 @Entity
 @NoArgsConstructor
@@ -19,9 +16,11 @@ public class Book {
     private String title;
     private String author;
     private String publishedDate;
+    @Column(length = 2000)
     private String description;
     private String bookCover;
     private Double price;
+    private Integer stock;
     @ManyToOne
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;

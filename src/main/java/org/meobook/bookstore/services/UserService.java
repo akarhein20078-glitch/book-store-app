@@ -6,91 +6,77 @@ import org.meobook.bookstore.models.AppUser;
 import org.meobook.bookstore.models.Role;
 import org.meobook.bookstore.repos.RoleRepo;
 import org.meobook.bookstore.repos.UserRepo;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 
 @Service
 @AllArgsConstructor
 public class UserService implements UserDetailsService {
-    @Autowired
     private final UserRepo userRepo;
-
-    @Autowired
     private final RoleRepo roleRepo;
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        Optional<AppUser> user = userRepo.findByEmail(email);
-        if (user.isPresent()){
-            return new MyUserDetail(user.get());
-        }else {
-            throw new UsernameNotFoundException("User Not Found!");
-        }
+        AppUser user = userRepo.findByEmail(email)
+                .orElseThrow(() -> new UsernameNotFoundException("User Not Found!"));
+        return new MyUserDetail(user);
     }
 
-    public List<AppUser> getAll(){
+    public List<AppUser> getAll() {
         return userRepo.findAll();
     }
 
-    public void addUser(AppUser user){
+    public boolean emailExists(String email) {
+        if (email == null) return false;
+        return userRepo.findByEmail(email).isPresent();
+    }
+
+    public void addUser(AppUser user) {
         userRepo.save(user);
     }
 
-    public AppUser findUserById(Long id){
-        Optional<AppUser> user = userRepo.findById(id);
-        if (user.isPresent()){
-            return user.get();
-        }else {
-            throw new RuntimeException("No user with that id");
-        }
+    public AppUser findUserById(Long id) {
+        return userRepo.findById(id).orElseThrow(() -> new RuntimeException("No user with that id"));
     }
 
-    public void addRoleToUser(Long userId, Integer roleId){
-        Optional<Role> role = roleRepo.findById(roleId);
-        if(role.isPresent()){
-            AppUser user = findUserById(userId);
-            Set<Role> roles = user.getRoles();
-            roles.add(role.get());
-            userRepo.save(user);
-        }else {
-            throw new RuntimeException("No Role with that id");
-        }
+    @Transactional
+    public void addRoleToUser(Long userId, Integer roleId) {
+        Role role = roleRepo.findById(roleId).orElseThrow(() -> new RuntimeException("No Role with that id"));
+        AppUser user = findUserById(userId);
+        Set<Role> roles = user.getRoles();
+        roles.add(role);
+        userRepo.save(user);
     }
 
-    public void removeRoleFromUser(Long userId, Integer roleId){
-        Optional<Role> role = roleRepo.findById(roleId);
-        if (role.isPresent()){
-            AppUser user = findUserById(userId);
-            Set<Role> roles = user.getRoles();
-            roles.remove(role.get());
-            userRepo.save(user);
-        }else {
-            throw new RuntimeException("No Role with that id");
-        }
+    @Transactional
+    public void removeRoleFromUser(Long userId, Integer roleId) {
+        Role role = roleRepo.findById(roleId).orElseThrow(() -> new RuntimeException("No Role with that id"));
+        AppUser user = findUserById(userId);
+        Set<Role> roles = user.getRoles();
+        roles.remove(role);
+        userRepo.save(user);
     }
 
-    public MyUserDetail getCurrentUserDetail(){
+    public MyUserDetail getCurrentUserDetail() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        MyUserDetail userDetail = (MyUserDetail)authentication.getPrincipal();
-        return userDetail;
+        return (MyUserDetail) authentication.getPrincipal();
     }
 
-    public AppUser getCurrentUser(){
+    public AppUser getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        MyUserDetail userDetail = (MyUserDetail)authentication.getPrincipal();
+        MyUserDetail userDetail = (MyUserDetail) authentication.getPrincipal();
         return userDetail.getUser();
     }
 
-    public void drop(Long id){
+    public void drop(Long id) {
         AppUser user = userRepo.findById(id).orElseThrow(() -> new RuntimeException("No user with that id"));
         userRepo.delete(user);
     }

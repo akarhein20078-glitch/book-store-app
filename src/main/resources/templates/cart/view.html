@@ -1,0 +1,88 @@
+﻿<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<th:block th:insert="~{layouts/shares :: head}"></th:block>
+<body>
+<div class="container">
+    <th:block th:insert="~{layouts/nav :: nav}"></th:block>
+
+    <div class="d-flex justify-content-between align-items-center my-3 flex-wrap gap-2">
+        <h2 class="m-0">My Cart</h2>
+        <form th:if="${cartItems != null and !#lists.isEmpty(cartItems)}" th:action="@{/cart/clear}" method="post" class="m-0">
+            <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Clear all items from cart?')">Clear Cart</button>
+        </form>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <div th:if="${cartItems == null or #lists.isEmpty(cartItems)}" class="alert alert-info">
+        Your cart is empty. <a th:href="@{/books}">Browse books</a>
+    </div>
+
+    <div th:if="${cartItems != null and !#lists.isEmpty(cartItems)}" class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+            <tr>
+                <th>Book</th>
+                <th>Price</th>
+                <th style="width: 220px;">Quantity</th>
+                <th>Subtotal</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${cartItems}">
+                <td>
+                    <div class="d-flex align-items-center gap-2">
+                        <img th:if="${item.book.bookCover != null and !#strings.isEmpty(item.book.bookCover)}"
+                             th:src="@{/book-images/{image}(image=${item.book.bookCover})}" alt="cover" width="50" height="70" style="object-fit:contain;">
+                        <img th:unless="${item.book.bookCover != null and !#strings.isEmpty(item.book.bookCover)}"
+                             th:src="@{/imgs/book-store-logo.jpg}" alt="cover" width="50" height="70" style="object-fit:contain;">
+                        <div>
+                            <div th:text="${item.book.title}" class="fw-semibold">Title</div>
+                            <small class="text-muted" th:text="${item.book.author}">Author</small>
+                            <div class="small text-muted">Stock: <span th:text="${item.book.stock != null ? item.book.stock : 0}">0</span></div>
+                        </div>
+                    </div>
+                </td>
+                <td><span th:text="${item.book.price}">0</span> kyat</td>
+                <td>
+                    <form th:action="@{/cart/update}" method="post" class="d-flex gap-2 align-items-center m-0">
+                        <input type="hidden" name="cartItemId" th:value="${item.id}">
+                        <input type="number" name="quantity" min="1" th:max="${item.book.stock != null ? item.book.stock : 1}" class="form-control form-control-sm" th:value="${item.quantity}" style="max-width:90px;">
+                        <button type="submit" class="btn btn-sm btn-primary">Update</button>
+                    </form>
+                </td>
+                <td><span th:text="${item.subtotal}">0</span> kyat</td>
+                <td>
+                    <form th:action="@{/cart/remove}" method="post" class="m-0">
+                        <input type="hidden" name="cartItemId" th:value="${item.id}">
+                        <button type="submit" class="btn btn-sm btn-danger">Remove</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div class="d-flex justify-content-end">
+            <div class="card" style="min-width: 280px;">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <span>Subtotal</span>
+                        <strong><span th:text="${total}">0</span> kyat</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mt-2">
+                        <span>Total</span>
+                        <strong><span th:text="${total}">0</span> kyat</strong>
+                    </div>
+                    <p class="text-muted small mt-2 mb-2">Shipping/taxes not included.</p>
+                    <a th:href="@{/checkout}" class="btn btn-success w-100">Proceed to Checkout</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block th:insert="~{layouts/shares :: foot}"></th:block>
+</body>
+</html>

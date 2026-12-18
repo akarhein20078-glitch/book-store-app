@@ -2,14 +2,12 @@ package org.meobook.bookstore.configs;
 
 import lombok.AllArgsConstructor;
 import org.meobook.bookstore.services.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -18,45 +16,55 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableWebSecurity
 @AllArgsConstructor
 public class WebSecurity {
-    @Autowired
     private final UserService userService;
-
-    @Autowired
     private final CustomAuthenticationSuccessHandler customAuthenticationSuccessHandler;
 
     @Bean
-    public UserDetailsService userDetailsService(){
+    public UserDetailsService userDetailsService() {
         return userService;
     }
 
     @Bean
-    public BCryptPasswordEncoder passwordEncoder(){
+    public BCryptPasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
     @Bean
-    public AuthenticationProvider authenticationProvider(){
+    public AuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService());
         provider.setPasswordEncoder(passwordEncoder());
         return provider;
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception{
+    public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
         return httpSecurity
-                .csrf(AbstractHttpConfigurer::disable)
-                .formLogin(httpForm -> {
-                    httpForm.loginPage("/login")
-                            .usernameParameter("email")
-                            .successHandler(customAuthenticationSuccessHandler)
-                            .permitAll();
-                })
+                // CSRF is kept enabled by default (Spring Security). Thymeleaf th:action forms include the token automatically.
+                .formLogin(httpForm -> httpForm
+                        .loginPage("/login")
+                        .loginProcessingUrl("/login")
+                        .usernameParameter("email")
+                        .passwordParameter("password")
+                        .successHandler(customAuthenticationSuccessHandler)
+                        .failureUrl("/login?error")
+                        .permitAll())
+                .logout(logout -> logout
+                        .logoutUrl("/logout")
+                        .logoutSuccessUrl("/login?logout")
+                        .invalidateHttpSession(true)
+                        .clearAuthentication(true)
+                        .permitAll())
                 .authorizeHttpRequests(registry -> {
-                    registry.requestMatchers("/login","/register","/admin/login","/css/**","/js/**","/imgs/**").permitAll();
+                    registry.requestMatchers("/login", "/register", "/css/**", "/js/**", "/imgs/**", "/book-images/**", "/error").permitAll();
+                    // Admin-only management
                     registry.requestMatchers("/admin/**").hasRole("ADMIN");
-                    registry.requestMatchers("/manager/**").hasAnyRole("ADMIN","MANAGER");
+                    // Manager area: admin + manager (customers blocked)
+                    registry.requestMatchers("/manager/**").hasAnyRole("ADMIN", "MANAGER");
+                    // Customer area (and any other authenticated app page)
+                    registry.requestMatchers("/", "/customer/**", "/cart/**", "/books/**", "/checkout/**", "/orders/**").hasAnyRole("CUSTOMER", "ADMIN", "MANAGER");
                     registry.anyRequest().authenticated();
                 })
+                .exceptionHandling(ex -> ex.accessDeniedPage("/access-denied"))
                 .build();
     }
 }

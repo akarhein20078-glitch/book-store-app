@@ -1,0 +1,21 @@
+﻿<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<th:block th:insert="~{layouts/shares :: head}"></th:block>
+<body>
+<div class="container">
+    <th:block th:insert="~{layouts/nav :: nav}"></th:block>
+
+    <div class="container mt-5">
+        <div class="col-md-8 offset-md-2">
+            <div class="alert alert-danger">
+                <h4 class="alert-heading">Access Denied</h4>
+                <p class="mb-0">You do not have permission to access this page.</p>
+            </div>
+            <a href="/" class="btn btn-primary">Go Home</a>
+        </div>
+    </div>
+</div>
+
+<th:block th:insert="~{layouts/shares :: foot}"></th:block>
+</body>
+</html>

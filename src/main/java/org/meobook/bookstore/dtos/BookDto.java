@@ -13,5 +13,6 @@ public class BookDto {
     private String description;
     private MultipartFile bookCover; //(bookCoverUrl)
     private Double price;
+    private Integer stock;
     private Integer categoryId;
 }

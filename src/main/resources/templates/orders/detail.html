@@ -1,0 +1,54 @@
+﻿<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<th:block th:insert="~{layouts/shares :: head}"></th:block>
+<body>
+<div class="container">
+    <th:block th:insert="~{layouts/nav :: nav}"></th:block>
+
+    <div class="d-flex justify-content-between my-3 align-items-center flex-wrap gap-2">
+        <h2 class="m-0">Order #<span th:text="${order.id}"></span></h2>
+        <a th:href="@{/orders}" class="btn btn-secondary">Back to My Orders</a>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <p class="mb-1"><strong>Status:</strong> <span class="badge bg-secondary" th:text="${order.status}">PENDING</span></p>
+            <p class="mb-1"><strong>Date:</strong> <span th:text="${#temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm')}"></span></p>
+            <p class="mb-1"><strong>Ship to:</strong> <span th:text="${order.shippingName}"></span></p>
+            <p class="mb-1"><strong>Phone:</strong> <span th:text="${order.shippingPhone}"></span></p>
+            <p class="mb-0"><strong>Address:</strong> <span th:text="${order.shippingAddress}"></span></p>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+            <tr>
+                <th>Book</th>
+                <th>Unit Price</th>
+                <th>Qty</th>
+                <th>Subtotal</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${order.items}">
+                <td th:text="${item.bookTitle}">Title</td>
+                <td><span th:text="${item.unitPrice}">0</span> kyat</td>
+                <td th:text="${item.quantity}">1</td>
+                <td><span th:text="${item.subtotal}">0</span> kyat</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="text-end">
+        <h5>Total: <span th:text="${order.totalAmount}">0</span> kyat</h5>
+    </div>
+</div>
+
+<th:block th:insert="~{layouts/shares :: foot}"></th:block>
+</body>
+</html>

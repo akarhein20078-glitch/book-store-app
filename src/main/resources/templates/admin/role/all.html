@@ -34,10 +34,12 @@
                             Edit
                             <i class="fa fa-edit"></i>
                         </a>
-                        <a th:href="@{/admin/roles/drop/{id}(id=${role.id})}" class="btn btn-sm btn-danger">
-                            Delete
-                            <i class="fa fa-trash"></i>
-                        </a>
+                        <form th:action="@{/admin/roles/drop/{id}(id=${role.id})}" method="post" style="display:inline">
+                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this role?')">
+                                Delete
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        </form>
                     </td>
                 </tr>
             </tbody>

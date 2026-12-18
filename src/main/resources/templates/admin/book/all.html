@@ -5,44 +5,68 @@
 <div class="container">
     <th:block th:insert="~{layouts/admin-nav :: nav}"></th:block>
 
-    <div class="d-flex justify-content-between my-3 align-item-center">
+    <div class="d-flex justify-content-between my-3 align-items-center flex-wrap gap-2">
         <h2 class="d-flex m-0">Books</h2>
-        <div class="d-flex">
-            <div>
-                <a href="/manager/books/add" class="btn btn-primary">Add Book
-                    <i class="fa fa-add"></i>
-                </a>
-            </div>
-            <div class="dropdown ms-2">
-                <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                    Filter
-                </button>
-                <ul class="dropdown-menu">
-                    <li><a class="dropdown-item" href="/manager/books">All</a></li>
-                    <li th:each="category : ${categories}">
-                        <a class="dropdown-item" th:href="@{/manager/books/bycategory/{id}(id=${category.id})}" th:text="${category.name}"></a>
-                    </li>
-                </ul>
-            </div>
+        <div class="d-flex align-items-center gap-2">
+            <a href="/manager/books/add" class="btn btn-primary">Add Book
+                <i class="fa fa-add"></i>
+            </a>
+            <form th:action="@{/manager/books/cleanup-images}" method="post" class="m-0">
+                <button type="submit" class="btn btn-outline-secondary" onclick="return confirm('Delete image files not referenced by any book?')">Cleanup Unused Images</button>
+            </form>
         </div>
     </div>
 
-    <div class="container">
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+    <form th:action="@{/manager/books}" method="get" class="row g-2 mb-4 align-items-end">
+        <div class="col-md-5">
+            <label for="q" class="form-label">Search</label>
+            <input type="text" class="form-control" id="q" name="q" placeholder="Search by title, author, or description" th:value="${q}">
+        </div>
+        <div class="col-md-4">
+            <label for="categoryId" class="form-label">Category</label>
+            <select class="form-select" id="categoryId" name="categoryId">
+                <option value="">All categories</option>
+                <option th:each="category : ${categories}"
+                        th:value="${category.id}"
+                        th:text="${category.name}"
+                        th:selected="${selectedCategoryId != null and selectedCategoryId == category.id}"></option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Search / Filter</button>
+            <a th:href="@{/manager/books}" class="btn btn-outline-secondary">Clear</a>
+        </div>
+    </form>
+
+    <div class="container px-0">
+        <div th:if="${#lists.isEmpty(books)}" class="alert alert-info">No books found.</div>
         <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4">
             <div class="col mb-4" th:each="book : ${books}">
-                <div class="card">
+                <div class="card h-100">
                     <div class="p-3 text-center">
-                        <img th:src="@{/book-images/{image}(image=${book.bookCover})}" class="card-img-top w-150px h-200px object-fit-contain" style="height: 240px" alt="book-cover">
+                        <img th:if="${book.bookCover != null and !#strings.isEmpty(book.bookCover)}"
+                             th:src="@{/book-images/{image}(image=${book.bookCover})}"
+                             class="card-img-top object-fit-contain" style="height: 240px" alt="book-cover">
+                        <img th:unless="${book.bookCover != null and !#strings.isEmpty(book.bookCover)}"
+                             th:src="@{/imgs/book-store-logo.jpg}"
+                             class="card-img-top object-fit-contain" style="height: 240px" alt="no-cover">
                     </div>
-                    <div class="card-body">
+                    <div class="card-body d-flex flex-column">
                         <h5 class="card-title" th:text="${book.title}">Book Title</h5>
-                        <h6>Author Name - <span class="text-danger" th:text="${book.author}">Author name</span></h6>
-                        <p class="card-text" th:text="${book.description}"></p>
-                        <p class="card-text">Price - <span th:text="${book.price}">30</span> kyat</p>
-                        <p class="card-text">Published - <span class="text-secondary" th:text="${book.publishedDate}"></span> </p>
-                        <div class="d-flex justify-content-end">
-                            <a th:href="@{/manager/books/edit/{id}(id=${book.id})}" class="btn btn-warning me-3">Edit <i class="fa fa-edit"></i></a>
-                            <a th:href="@{/manager/books/drop/{id}(id=${book.id})}" class="btn btn-danger ">Delete <i class="fa fa-trash"></i></a>
+                        <h6>Author - <span class="text-danger" th:text="${book.author}">Author name</span></h6>
+                        <p class="card-text mb-1"><strong>Category:</strong> <span th:text="${book.category != null ? book.category.name : '-'}"></span></p>
+                        <p class="card-text mb-1"><strong>Price:</strong> <span th:text="${book.price}">30</span> kyat</p>
+                        <p class="card-text mb-1"><strong>Stock:</strong> <span th:text="${book.stock != null ? book.stock : 0}">0</span></p>
+                        <p class="card-text mb-2"><strong>Published:</strong> <span class="text-secondary" th:text="${book.publishedDate}"></span></p>
+                        <p class="card-text text-muted" th:text="${#strings.abbreviate(book.description, 80)}"></p>
+                        <div class="d-flex justify-content-end gap-2 mt-auto">
+                            <a th:href="@{/manager/books/detail/{id}(id=${book.id})}" class="btn btn-info btn-sm">Detail</a>
+                            <a th:href="@{/manager/books/edit/{id}(id=${book.id})}" class="btn btn-warning btn-sm">Edit <i class="fa fa-edit"></i></a>
+                            <form th:action="@{/manager/books/drop/{id}(id=${book.id})}" method="post" class="m-0">
+                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Delete this book?')">Delete <i class="fa fa-trash"></i></button>
+                            </form>
                         </div>
                     </div>
                 </div>

@@ -16,9 +16,11 @@ public class CustomAuthenticationSuccessHandler implements AuthenticationSuccess
         boolean isAdmin = authentication.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
         boolean isManager = authentication.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_MANAGER"));
 
-        if (isAdmin || isManager){
-            response.sendRedirect("/admin");
-        }else {
+        if (isAdmin) {
+            response.sendRedirect("/admin/dashboard");
+        } else if (isManager) {
+            response.sendRedirect("/manager/books");
+        } else {
             response.sendRedirect("/");
         }
     }

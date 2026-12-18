@@ -1,0 +1,46 @@
+﻿<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<th:block th:insert="~{layouts/shares :: head}"></th:block>
+<body>
+<div class="container">
+    <th:block th:insert="~{layouts/admin-nav :: nav}"></th:block>
+
+    <div class="d-flex justify-content-between my-3 align-items-center">
+        <h2 class="m-0">Book Details</h2>
+        <div class="d-flex gap-2">
+            <a th:href="@{/manager/books/edit/{id}(id=${book.id})}" class="btn btn-warning">Edit <i class="fa fa-edit"></i></a>
+            <a th:href="@{/manager/books}" class="btn btn-secondary">Back to Books</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="row g-0">
+            <div class="col-md-4 p-4 text-center">
+                <img th:if="${book.bookCover != null and !#strings.isEmpty(book.bookCover)}"
+                     th:src="@{/book-images/{image}(image=${book.bookCover})}"
+                     class="img-fluid rounded" style="max-height: 360px; object-fit: contain;" alt="book-cover">
+                <img th:unless="${book.bookCover != null and !#strings.isEmpty(book.bookCover)}"
+                     th:src="@{/imgs/book-store-logo.jpg}"
+                     class="img-fluid rounded" style="max-height: 360px; object-fit: contain;" alt="no-cover">
+            </div>
+            <div class="col-md-8">
+                <div class="card-body">
+                    <h3 class="card-title" th:text="${book.title}">Book Title</h3>
+                    <p class="mb-2"><strong>Author:</strong> <span th:text="${book.author}"></span></p>
+                    <p class="mb-2"><strong>Category:</strong> <span th:text="${book.category != null ? book.category.name : '-'}"></span></p>
+                    <p class="mb-2"><strong>Price:</strong> <span th:text="${book.price}"></span> kyat</p>
+                    <p class="mb-2"><strong>Stock:</strong> <span th:text="${book.stock != null ? book.stock : 0}"></span></p>
+                    <p class="mb-2"><strong>Published Date:</strong> <span th:text="${book.publishedDate}"></span></p>
+                    <p class="mb-2"><strong>Cover File:</strong> <span th:text="${book.bookCover != null and !#strings.isEmpty(book.bookCover) ? book.bookCover : 'No image'}"></span></p>
+                    <hr>
+                    <p class="mb-1"><strong>Description</strong></p>
+                    <p class="card-text" th:text="${book.description}"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block th:insert="~{layouts/shares :: foot}"></th:block>
+</body>
+</html>

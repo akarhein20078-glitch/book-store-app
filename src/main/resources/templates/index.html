@@ -9,6 +9,13 @@
             <h2>Home</h2>
         </div>
 
+        <div class="col-md-8 offset-md-2 mt-3">
+            <div class="alert alert-success" th:if="${auth != null}">
+                Welcome, <strong th:text="${auth.name}">user</strong>!
+            </div>
+            <p class="text-muted">This is the customer area. Management pages are restricted to managers/admins.</p>
+        </div>
+
     </div>
 
     <th:block th:insert="~{layouts/shares :: foot}"></th:block>

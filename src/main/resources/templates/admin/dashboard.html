@@ -1,12 +1,104 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
     <th:block th:insert="~{layouts/shares :: head}"></th:block>
 <body>
     <div class="container">
         <th:block th:insert="~{layouts/admin-nav :: nav}"></th:block>
 
-        <div class="d-flex justify-content-center">
-            <h2>Admin Dashboard</h2>
+        <div class="d-flex justify-content-between align-items-center my-3 flex-wrap gap-2">
+            <h2 class="m-0">Admin Dashboard</h2>
+            <span class="text-muted">Overview</span>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-4 col-lg-2">
+                <div class="card text-bg-primary h-100"><div class="card-body">
+                    <div class="small">Total Books</div>
+                    <div class="fs-3 fw-bold" th:text="${totalBooks}">0</div>
+                </div></div>
+            </div>
+            <div class="col-md-4 col-lg-2">
+                <div class="card text-bg-success h-100"><div class="card-body">
+                    <div class="small">Customers</div>
+                    <div class="fs-3 fw-bold" th:text="${totalCustomers}">0</div>
+                </div></div>
+            </div>
+            <div class="col-md-4 col-lg-2">
+                <div class="card text-bg-info h-100"><div class="card-body">
+                    <div class="small">Managers</div>
+                    <div class="fs-3 fw-bold" th:text="${totalManagers}">0</div>
+                </div></div>
+            </div>
+            <div class="col-md-4 col-lg-2">
+                <div class="card text-bg-warning h-100"><div class="card-body">
+                    <div class="small">Total Orders</div>
+                    <div class="fs-3 fw-bold" th:text="${totalOrders}">0</div>
+                </div></div>
+            </div>
+            <div class="col-md-8 col-lg-4">
+                <div class="card text-bg-dark h-100"><div class="card-body">
+                    <div class="small">Total Sales</div>
+                    <div class="fs-3 fw-bold"><span th:text="${totalSales}">0</span> kyat</div>
+                </div></div>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-lg-7">
+                <div class="card mb-3">
+                    <div class="card-header">Recent Orders</div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-striped mb-0 align-middle">
+                                <thead><tr><th>ID</th><th>Date</th><th>Customer</th><th>Status</th><th>Total</th></tr></thead>
+                                <tbody>
+                                <tr th:if="${#lists.isEmpty(recentOrders)}"><td colspan="5" class="text-center text-muted py-3">No orders yet.</td></tr>
+                                <tr th:each="o : ${recentOrders}">
+                                    <td><a th:href="@{/manager/orders/{id}(id=${o.id})}" th:text="${o.id}">1</a></td>
+                                    <td th:text="${#temporals.format(o.createdAt,'yyyy-MM-dd HH:mm')}">date</td>
+                                    <td th:text="${o.user != null ? o.user.email : '-'}">email</td>
+                                    <td th:text="${o.status}">PENDING</td>
+                                    <td><span th:text="${o.totalAmount}">0</span> kyat</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-3">
+                    <div class="card-header">Best-selling Books</div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-striped mb-0 align-middle">
+                                <thead><tr><th>Book</th><th>Sold</th><th>Revenue</th></tr></thead>
+                                <tbody>
+                                <tr th:if="${#lists.isEmpty(bestSellingBooks)}"><td colspan="3" class="text-center text-muted py-3">No sales data yet.</td></tr>
+                                <tr th:each="b : ${bestSellingBooks}">
+                                    <td th:text="${b['title']}">Title</td>
+                                    <td th:text="${b['totalSold']}">0</td>
+                                    <td><span th:text="${b['revenue']}">0</span> kyat</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card mb-3">
+                    <div class="card-header">Inventory Information</div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between py-2 border-bottom"><span>Books in stock</span><strong th:text="${inventoryInfo['inStock']}">0</strong></div>
+                        <div class="d-flex justify-content-between py-2 border-bottom"><span>Out of stock</span><strong th:text="${inventoryInfo['outOfStock']}">0</strong></div>
+                        <div class="d-flex justify-content-between py-2"><span>Total stock units</span><strong th:text="${inventoryInfo['totalUnits']}">0</strong></div>
+                    </div>
+                </div>
+                <div class="alert alert-secondary small mb-0">
+                    Totals are calculated from database records (cancelled orders excluded from sales/best-sellers).
+                </div>
+            </div>
         </div>
     </div>
 

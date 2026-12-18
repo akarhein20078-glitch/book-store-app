@@ -13,7 +13,10 @@
             <div class="mb-3">
                 <label for="category" class="form-label">Category</label>
                 <select class="form-select mb-3" aria-label="Default select example" name="categoryId" id="category">
-                    <option th:each="category : ${categories}" th:value="${category.id}" th:text="${category.name}"></option>
+                    <option th:each="category : ${categories}"
+                            th:value="${category.id}"
+                            th:text="${category.name}"
+                            th:selected="${book.category != null and category.id == book.category.id}"></option>
                 </select>
             </div>
             <div class="mb-3">
@@ -34,17 +37,24 @@
             </div>
             <div class="mb-3">
                 <label for="price" class="form-label">Price</label>
-                <input type="number" required min="0" class="form-control" id="price" name="price" th:value="${book.price}">
+                <input type="number" required min="0" step="0.01" class="form-control" id="price" name="price" th:value="${book.price}">
             </div>
             <div class="mb-3">
-                <div class="mb-1">Last added image -
-                    <span th:text="${book.bookCover}"></span>
+                <label for="stock" class="form-label">Stock</label>
+                <input type="number" required min="0" step="1" class="form-control" id="stock" name="stock" th:value="${book.stock != null ? book.stock : 0}">
+            </div>
+            <div class="mb-3">
+                <div class="mb-1">Current image -
+                    <span th:text="${book.bookCover != null and !#strings.isEmpty(book.bookCover) ? book.bookCover : 'No image'}"></span>
                 </div>
-                <img th:src="@{/book-images/{image}(image=${book.bookCover})}" alt="" width="60">
+                <img th:if="${book.bookCover != null and !#strings.isEmpty(book.bookCover)}"
+                     th:src="@{/book-images/{image}(image=${book.bookCover})}" alt="book cover" width="80">
+                <img th:unless="${book.bookCover != null and !#strings.isEmpty(book.bookCover)}"
+                     th:src="@{/imgs/book-store-logo.jpg}" alt="no cover" width="80">
             </div>
             <div class="mb-3">
-                <label for="bookCover" class="form-label">Book Cover Photo</label>
-                <input class="form-control" type="file" id="bookCover" name="bookCover">
+                <label for="bookCover" class="form-label">Replace Cover Photo (leave empty to keep current)</label>
+                <input class="form-control" type="file" id="bookCover" name="bookCover" accept="image/*">
             </div>
             <div class="d-flex justify-content-end">
                 <a href="/manager/books" type="submit" class="btn btn-primary me-2">Cancel</a>

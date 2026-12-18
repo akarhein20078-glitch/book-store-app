@@ -1,0 +1,78 @@
+﻿<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<th:block th:insert="~{layouts/shares :: head}"></th:block>
+<body>
+<div class="container">
+    <th:block th:insert="~{layouts/admin-nav :: nav}"></th:block>
+
+    <div class="d-flex justify-content-between my-3 align-items-center flex-wrap gap-2">
+        <h2 class="m-0">Order #<span th:text="${order.id}"></span></h2>
+        <a th:href="@{/manager/orders}" class="btn btn-secondary">Back to Orders</a>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-header">Order Info</div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>Customer:</strong> <span th:text="${order.user != null ? order.user.email : '-'}"></span></p>
+                    <p class="mb-1"><strong>Date:</strong> <span th:text="${#temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm')}"></span></p>
+                    <p class="mb-1"><strong>Status:</strong> <span class="badge bg-secondary" th:text="${order.status}"></span></p>
+                    <p class="mb-1"><strong>Total:</strong> <span th:text="${order.totalAmount}"></span> kyat</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-header">Shipping / Status</div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>Name:</strong> <span th:text="${order.shippingName}"></span></p>
+                    <p class="mb-1"><strong>Phone:</strong> <span th:text="${order.shippingPhone}"></span></p>
+                    <p class="mb-2"><strong>Address:</strong> <span th:text="${order.shippingAddress}"></span></p>
+                    <form th:action="@{/manager/orders/{id}/status(id=${order.id})}" method="post" class="d-flex gap-2 align-items-end flex-wrap">
+                        <div>
+                            <label for="status" class="form-label">Update Status</label>
+                            <select id="status" name="status" class="form-select">
+                                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == order.status}"></option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Update</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">Items</div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-striped mb-0 align-middle">
+                    <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th>Unit Price</th>
+                        <th>Qty</th>
+                        <th>Subtotal</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="item : ${order.items}">
+                        <td th:text="${item.bookTitle}">Title</td>
+                        <td><span th:text="${item.unitPrice}">0</span> kyat</td>
+                        <td th:text="${item.quantity}">1</td>
+                        <td><span th:text="${item.subtotal}">0</span> kyat</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block th:insert="~{layouts/shares :: foot}"></th:block>
+</body>
+</html>

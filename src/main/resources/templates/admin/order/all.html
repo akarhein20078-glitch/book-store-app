@@ -1,0 +1,46 @@
+﻿<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<th:block th:insert="~{layouts/shares :: head}"></th:block>
+<body>
+<div class="container">
+    <th:block th:insert="~{layouts/admin-nav :: nav}"></th:block>
+
+    <div class="d-flex justify-content-between my-3 align-items-center">
+        <h2>Orders</h2>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <div class="border rounded-3 overflow-auto">
+        <table class="table table-striped mb-0 align-middle">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Date</th>
+                <th>Customer</th>
+                <th>Status</th>
+                <th>Total</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(orders)}">
+                <td colspan="6" class="text-center text-muted py-3">No orders found.</td>
+            </tr>
+            <tr th:each="order : ${orders}">
+                <td th:text="${order.id}">1</td>
+                <td th:text="${#temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm')}">date</td>
+                <td th:text="${order.user != null ? order.user.email : '-'}">email</td>
+                <td><span class="badge bg-secondary" th:text="${order.status}">PENDING</span></td>
+                <td><span th:text="${order.totalAmount}">0</span> kyat</td>
+                <td><a th:href="@{/manager/orders/{id}(id=${order.id})}" class="btn btn-sm btn-primary">View</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<th:block th:insert="~{layouts/shares :: foot}"></th:block>
+</body>
+</html>

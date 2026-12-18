@@ -1,4 +1,4 @@
-<nav class="navbar navbar-expand-lg bg-body-tertiary" th:fragment="nav">
+﻿<nav class="navbar navbar-expand-lg bg-body-tertiary" th:fragment="nav">
     <div class="container-fluid">
         <a class="navbar-brand" href="/">
             <img src="/imgs/book-store-logo.jpg" alt="book-store-logo" width="30" height="30">
@@ -11,9 +11,9 @@
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="nav-item">
-                        <a th:href="@{/manager}"
-                           th:classappend="${currentPage == 'home'} ? 'active' : ''" class="nav-link">
-                            Home
+                        <a th:href="@{/admin/dashboard}"
+                           th:classappend="${currentPage == 'dashboard'} ? 'active' : ''" class="nav-link">
+                            Dashboard
                         </a>
                     </li>
                     <li class="nav-item">
@@ -23,7 +23,7 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a th:href="@{/orders}"
+                        <a th:href="@{/manager/orders}"
                            th:classappend="${currentPage == 'orders'} ? 'active' : ''" class="nav-link">
                             Orders
                         </a>
@@ -47,7 +47,9 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="/logout">Logout</a>
+                        <form th:action="@{/logout}" method="post" class="m-0">
+                            <button type="submit" class="nav-link btn btn-link p-2" style="text-decoration:none;">Logout</button>
+                        </form>
                     </li>
                 </ul>
             </div>
